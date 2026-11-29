@@ -25,20 +25,6 @@ export function listMatchableReports(db, reportType) {
     `).all(reportType);
 }
 
-// 기존 매칭 결과 조회
-export function findMatchByPair(
-    db,
-    lostReportId,
-    foundReportId
-) {
-    return db.prepare(`
-        SELECT *
-        FROM matches
-        WHERE lost_report_id = ?
-          AND found_report_id = ?
-    `).get(lostReportId, foundReportId);
-}
-
 // 새로운 매칭 후보 저장
 export function insertCandidate(db, {
     lostReportId,
@@ -65,4 +51,29 @@ export function insertCandidate(db, {
     );
 
     return result.changes > 0;
+}
+
+// 조회 결과를 분실물·습득물 객체로 변환
+export function readMatchReports(row) {
+    const lost = {
+        report_id: row.lost_report_id,
+        report_type: 'LOST',
+        item_name: row.lost_name,
+        category: row.lost_category,
+        place: row.lost_place,
+        occurred_at: row.lost_time,
+        status: row.lost_status
+    };
+
+    const found = {
+        report_id: row.found_report_id,
+        report_type: 'FOUND',
+        item_name: row.found_name,
+        category: row.found_category,
+        place: row.found_place,
+        occurred_at: row.found_time,
+        status: row.found_status
+    };
+
+    return { lost, found };
 }
