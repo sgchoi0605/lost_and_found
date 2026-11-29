@@ -1,3 +1,4 @@
+import { createElement, createReportPanel, formatReviewDate as formatDate } from './discovery-common.js';
 
 import { api } from '../../../../shared/frontend/js/api.js';
 
@@ -26,16 +27,6 @@ const matchStatusLabels = {
     REJECTED: '매칭 거절'
 };
 
-const reportStatusLabels = {
-    REPORTED: '신고됨',
-    RECEIVED: '접수됨',
-    STORED: '보관 중',
-    MATCHED: '매칭됨',
-    HANDOVER_IN_PROGRESS: '인계 진행 중',
-    HANDED_OVER: '인계 완료',
-    DISPOSED: '폐기됨',
-    TRANSFERRED: '이관됨'
-};
 
 const actionLabels = {
     CONFIRM: '매칭 확정',
@@ -43,33 +34,7 @@ const actionLabels = {
     RELEASE: '매칭 해제'
 };
 
-// 안전한 화면 요소 생성
-function createElement(tag, className, text) {
 
-    const element = document.createElement(tag);
-
-    if (className) {
-        element.className = className;
-    }
-
-    if (text !== undefined) {
-        element.textContent = text;
-    }
-
-    return element;
-}
-
-// 날짜 형식 변환
-function formatDate(value) {
-
-    if (!value) return '미처리';
-
-    const date = new Date(value);
-
-    return Number.isNaN(date.getTime())
-        ? '정보 없음'
-        : date.toLocaleString('ko-KR');
-}
 
 // 버튼 활성화 상태 관리
 function updateControls() {
@@ -118,78 +83,6 @@ function showError(error) {
     updateControls();
 }
 
-// 물품 정보 비교 패널
-function createReportPanel(report, label) {
-
-    const panel = createElement(
-        'div',
-        'match-report-panel'
-    );
-
-    panel.appendChild(
-        createElement('h3', '', label)
-    );
-
-    panel.appendChild(
-        createElement('strong', '', report.item_name)
-    );
-
-    panel.appendChild(
-        createElement(
-            'p',
-            '',
-            `신고 번호: ${report.report_id}`
-        )
-    );
-
-    panel.appendChild(
-        createElement(
-            'p',
-            '',
-            `카테고리: ${report.category}`
-        )
-    );
-
-    panel.appendChild(
-        createElement(
-            'p',
-            '',
-            `장소: ${report.place}`
-        )
-    );
-
-    panel.appendChild(
-        createElement(
-            'p',
-            '',
-            `발생 일시: ${formatDate(report.occurred_at)}`
-        )
-    );
-
-    panel.appendChild(
-        createElement(
-            'p',
-            '',
-            `신고 상태: ${
-                reportStatusLabels[report.status]
-                || report.status
-            }`
-        )
-    );
-
-    const link = createElement(
-        'a',
-        '',
-        '신고 상세보기'
-    );
-
-    link.href =
-        `./report-detail.html?id=${encodeURIComponent(report.report_id)}`;
-
-    panel.appendChild(link);
-
-    return panel;
-}
 
 // 관리자 처리 버튼 생성
 function createActionButton(matchId, action, className) {
@@ -265,11 +158,11 @@ function createMatchCard(match) {
     );
 
     comparison.appendChild(
-        createReportPanel(match.lost, '분실물')
+        createReportPanel(match.lost, '분실물', true)
     );
 
     comparison.appendChild(
-        createReportPanel(match.found, '습득물')
+        createReportPanel(match.found, '습득물', true)
     );
 
     card.appendChild(comparison);

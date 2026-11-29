@@ -1,3 +1,6 @@
+import { getSafePhotoUrl } from './discovery-common.js';
+import { availableStatuses } from './discovery-common.js';
+import { statusLabels, formatDateTime as formatDate } from './discovery-common.js';
 
 import { api } from '../../../../shared/frontend/js/api.js';
 
@@ -7,31 +10,12 @@ const reportDetail = document.getElementById('reportDetail');
 const params = new URLSearchParams(window.location.search);
 const reportId = params.get('id');
 
-// 신고 상태 한글 변환
-const statusLabels = {
-    REPORTED: '신고됨',
-    RECEIVED: '접수됨',
-    STORED: '보관 중',
-    MATCHED: '매칭됨',
-    HANDOVER_IN_PROGRESS: '인계 진행 중',
-    HANDED_OVER: '인계 완료',
-    DISPOSED: '폐기',
-    TRANSFERRED: '이관'
-};
 
 // 화면에 텍스트 출력
 function setText(id, value) {
     document.getElementById(id).textContent = value;
 }
 
-// 날짜 표시 형식 변환
-function formatDate(value) {
-    const date = new Date(value);
-
-    return Number.isNaN(date.getTime())
-        ? '정보 없음'
-        : date.toLocaleString('ko-KR');
-}
 
 // 등록된 사진 출력
 function renderPhotos(photos, itemName) {
@@ -43,12 +27,9 @@ function renderPhotos(photos, itemName) {
 
     for (const photo of photos) {
         try {
-            const url = new URL(
-                photo.photo_url,
-                window.location.origin
-            );
+            const url = getSafePhotoUrl(photo.photo_url);
 
-            if (url.origin !== window.location.origin) {
+            if (!url) {
                 continue;
             }
 
@@ -132,12 +113,6 @@ async function loadReport() {
         const handoverLink =
             document.getElementById('handoverLink');
 
-        const availableStatuses = [
-            'REPORTED',
-            'RECEIVED',
-            'STORED',
-            'MATCHED'
-        ];
 
         if (
             report.report_type === 'FOUND' &&
