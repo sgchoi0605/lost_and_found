@@ -19,7 +19,6 @@ const MATCHABLE_STATUSES = [
 // 문자열 정규화
 function normalize(value) {
     return String(value ?? '')
-        .trim()
         .toLowerCase()
         .replace(/\s+/g, '');
 }
@@ -123,110 +122,108 @@ export function generateMatchesForReport(db, reportId, userId) {
             '잘못된 신고 또는 사용자 ID입니다.'
         );
     }
-  {
 
-        db.exec('BEGIN IMMEDIATE');
+    db.exec('BEGIN IMMEDIATE');
 
-        try {
+    try {
 
-            // 본인이 작성한 신고 조회
-            const report = db.prepare(`
-                SELECT *
-                FROM reports
-                WHERE report_id = ?
-                  AND author_id = ?
-                  AND deleted_at IS NULL
-            `).get(reportId, userId);
+        // 본인이 작성한 신고 조회
+        const report = db.prepare(`
+            SELECT *
+            FROM reports
+            WHERE report_id = ?
+              AND author_id = ?
+              AND deleted_at IS NULL
+        `).get(reportId, userId);
 
-            if (!report) {
-                throw new HttpError(
-                    404,
-                    'NOT_FOUND',
-                    '본인의 신고를 찾을 수 없습니다.'
-                );
-            }
-
-            if (!MATCHABLE_STATUSES.includes(report.status)) {
-                throw new HttpError(
-                    409,
-                    'INVALID_STATUS',
-                    '현재 상태에서는 매칭할 수 없습니다.'
-                );
-            }
-
-            // 반대 유형의 신고 목록 조회
-            const oppositeType =
-                report.report_type === 'LOST'
-                    ? 'FOUND'
-                    : 'LOST';
-
-            const candidates =
-                listMatchableReports(db, oppositeType);
-
-            let created = 0;
-            let existing = 0;
-            let eligible = 0;
-
-            for (const candidate of candidates) {
-
-                const lost =
-                    report.report_type === 'LOST'
-                        ? report
-                        : candidate;
-
-                const found =
-                    report.report_type === 'FOUND'
-                        ? report
-                        : candidate;
-
-                const result =
-                    calculateSimilarity(lost, found);
-
-                if (!result.isCandidate) {
-                    continue;
-                }
-
-                eligible++;
-
-                // 매칭 후보 DB 저장
-                const inserted = insertCandidate(db, {
-                    lostReportId: lost.report_id,
-                    foundReportId: found.report_id,
-                    similarity: result.similarity
-                });
-
-                if (!inserted) {
-                    existing++;
-                    continue;
-                }
-
-                created++;
-
-                // A파트 알림 서비스 호출
-                createNotification(db, {
-                    userId: lost.author_id,
-                    type: 'MATCH',
-                    message: '등록한 분실물과 유사한 습득물이 발견되었습니다.',
-                    targetPath:
-                        `/features/discovery/frontend/matches.html?reportId=${lost.report_id}`
-                });
-            }
-
-            db.exec('COMMIT');
-
-            return {
-                reportId,
-                compared: candidates.length,
-                eligible,
-                created,
-                existing
-            };
-
-        } catch (error) {
-
-            db.exec('ROLLBACK');
-            throw error;
+        if (!report) {
+            throw new HttpError(
+                404,
+                'NOT_FOUND',
+                '본인의 신고를 찾을 수 없습니다.'
+            );
         }
 
+        if (!MATCHABLE_STATUSES.includes(report.status)) {
+            throw new HttpError(
+                409,
+                'INVALID_STATUS',
+                '현재 상태에서는 매칭할 수 없습니다.'
+            );
+        }
+
+        // 반대 유형의 신고 목록 조회
+        const oppositeType =
+            report.report_type === 'LOST'
+                ? 'FOUND'
+                : 'LOST';
+
+        const candidates =
+            listMatchableReports(db, oppositeType);
+
+        let created = 0;
+        let existing = 0;
+        let eligible = 0;
+
+        for (const candidate of candidates) {
+
+            const lost =
+                report.report_type === 'LOST'
+                    ? report
+                    : candidate;
+
+            const found =
+                report.report_type === 'FOUND'
+                    ? report
+                    : candidate;
+
+            const result =
+                calculateSimilarity(lost, found);
+
+            if (!result.isCandidate) {
+                continue;
+            }
+
+            eligible++;
+
+            // 매칭 후보 DB 저장
+            const inserted = insertCandidate(db, {
+                lostReportId: lost.report_id,
+                foundReportId: found.report_id,
+                similarity: result.similarity
+            });
+
+            if (!inserted) {
+                existing++;
+                continue;
+            }
+
+            created++;
+
+            // A파트 알림 서비스 호출
+            createNotification(db, {
+                userId: lost.author_id,
+                type: 'MATCH',
+                message: '등록한 분실물과 유사한 습득물이 발견되었습니다.',
+                targetPath:
+                    `/features/discovery/frontend/matches.html?reportId=${lost.report_id}`
+            });
+        }
+
+        db.exec('COMMIT');
+
+        return {
+            reportId,
+            compared: candidates.length,
+            eligible,
+            created,
+            existing
+        };
+
+    } catch (error) {
+
+        db.exec('ROLLBACK');
+        throw error;
     }
+
 }

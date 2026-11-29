@@ -1,3 +1,5 @@
+import { availableStatuses } from './discovery-common.js';
+import { createElement, createReportPanel } from './discovery-common.js';
 
 import { api } from '../../../../shared/frontend/js/api.js';
 
@@ -22,29 +24,7 @@ let totalPages = 1;
 let requestId = 0;
 let generating = false;
 
-// 안전한 화면 요소 생성
-function createElement(tag, className, text) {
-    const element = document.createElement(tag);
 
-    if (className) {
-        element.className = className;
-    }
-
-    if (text !== undefined) {
-        element.textContent = text;
-    }
-
-    return element;
-}
-
-// 날짜 형식 변환
-function formatDate(value) {
-    const date = new Date(value);
-
-    return Number.isNaN(date.getTime())
-        ? '정보 없음'
-        : date.toLocaleString('ko-KR');
-}
 
 // 매칭 버튼 활성화 조건
 function updateButton() {
@@ -62,34 +42,6 @@ function showError(error) {
     }
 }
 
-// 물품 비교 정보 생성
-function createReportPanel(report, label) {
-    const panel = createElement('div', 'match-report-panel');
-
-    panel.appendChild(createElement('h3', '', label));
-    panel.appendChild(createElement('strong', '', report.item_name));
-
-    panel.appendChild(
-        createElement('p', '', `카테고리: ${report.category}`)
-    );
-
-    panel.appendChild(
-        createElement('p', '', `장소: ${report.place}`)
-    );
-
-    panel.appendChild(
-        createElement('p', '', `발생 일시: ${formatDate(report.occurred_at)}`)
-    );
-
-    const link = createElement('a', '', '상세보기');
-
-    link.href =
-        `./report-detail.html?id=${encodeURIComponent(report.report_id)}`;
-
-    panel.appendChild(link);
-
-    return panel;
-}
 
 // 매칭 결과 카드 생성
 function createMatchCard(match) {
@@ -161,12 +113,6 @@ function createMatchCard(match) {
         )
     );
 
-    const availableStatuses = [
-        'REPORTED',
-        'RECEIVED',
-        'STORED',
-        'MATCHED'
-    ];
 
     if (availableStatuses.includes(match.found.status)) {
         const handoverLink = createElement(
