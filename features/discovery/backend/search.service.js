@@ -1,5 +1,5 @@
 
-import { openDatabase } from '../../../shared/backend/database.js';
+
 
 const REPORT_TYPES = ['LOST', 'FOUND'];
 
@@ -51,7 +51,7 @@ function readDate(value) {
 }
 
 // 분실물·습득물 검색 및 필터링
-export function searchReports(query = {}) {
+export function searchReports(db, query = {}) {
   const q = readText(query.q);
   const reportType = readText(query.reportType);
   const category = readText(query.category);
@@ -125,9 +125,7 @@ export function searchReports(query = {}) {
   }
 
   const where = conditions.join(' AND ');
-  const db = openDatabase();
-
-  try {
+  {
     const { total } = db.prepare(`
       SELECT COUNT(*) AS total
       FROM reports r
@@ -163,7 +161,5 @@ export function searchReports(query = {}) {
       page,
       limit
     };
-  } finally {
-    db.close();
   }
 }

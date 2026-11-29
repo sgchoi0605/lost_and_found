@@ -100,6 +100,7 @@ export function createMatches(req, res, next) {
         const reportId = positiveId(req.params.id);
 
         const result = generateMatchesForReport(
+            req.db,
             reportId,
             req.user.user_id
         );

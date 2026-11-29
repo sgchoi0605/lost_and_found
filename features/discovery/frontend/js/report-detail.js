@@ -109,7 +109,7 @@ async function loadReport() {
 
         setText(
             'description',
-            report.description || '등록된 특징이 없습니다.'
+            [report.storage_place ? `보관 장소: ${report.storage_place}` : '', report.description || '등록된 특징이 없습니다.'].filter(Boolean).join('\n')
         );
 
         setText(
@@ -146,7 +146,10 @@ async function loadReport() {
             handoverLink.href =
                 `/features/operations/frontend/handover-apply.html?foundReportId=${reportId}`;
 
-            handoverLink.hidden = false;
+            handoverLink.hidden = true;
+            const note = document.createElement('p');
+            note.textContent = '인계 신청 기능은 준비 중입니다.';
+            handoverLink.after(note);
         }
 
         message.textContent = '';

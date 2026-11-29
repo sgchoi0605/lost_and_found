@@ -37,7 +37,7 @@ router.get('/health', (_req, res) => {
     res.json({
         feature: 'discovery',
         status: 'ok',
-        stage: 'routing-only'
+        stage: 'discovery-ready'
     });
 });
 

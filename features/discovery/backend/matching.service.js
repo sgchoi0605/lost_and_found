@@ -1,5 +1,5 @@
 
-import { openDatabase } from '../../../shared/backend/database.js';
+
 import { HttpError } from '../../../shared/backend/error.middleware.js';
 import { createNotification } from '../../account/backend/notification.service.js';
 
@@ -109,7 +109,7 @@ export function calculateSimilarity(lost, found) {
 }
 
 // 특정 신고에 대한 유사 물품 매칭 후보 생성
-export function generateMatchesForReport(reportId, userId) {
+export function generateMatchesForReport(db, reportId, userId) {
 
     if (
         !Number.isSafeInteger(reportId) ||
@@ -123,10 +123,7 @@ export function generateMatchesForReport(reportId, userId) {
             '잘못된 신고 또는 사용자 ID입니다.'
         );
     }
-
-    const db = openDatabase();
-
-    try {
+  {
 
         db.exec('BEGIN IMMEDIATE');
 
@@ -231,7 +228,5 @@ export function generateMatchesForReport(reportId, userId) {
             throw error;
         }
 
-    } finally {
-        db.close();
     }
 }

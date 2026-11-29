@@ -5,7 +5,7 @@ import { getReportDetail } from './detail.service.js';
 // 신고 검색 요청 처리
 export function getReports(req, res, next) {
     try {
-        const result = searchReports(req.query);
+        const result = searchReports(req.db, req.query);
 
         res.json({ data: result });
     } catch (error) {
@@ -32,7 +32,7 @@ export function getReport(req, res, next) {
             });
         }
 
-        const report = getReportDetail(reportId);
+        const report = getReportDetail(req.db, reportId);
 
         // 존재하지 않거나 삭제된 신고
         if (!report) {

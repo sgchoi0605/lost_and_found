@@ -196,9 +196,9 @@ function callController(controller, req) {
 
 test('search returns active reports only', t => {
 
-    fixture(t);
+    const db = fixture(t);
 
-    const result = searchReports();
+    const result = searchReports(db);
 
     assert.equal(result.total, 6);
 
@@ -213,35 +213,35 @@ test('search returns active reports only', t => {
 
 test('search supports keyword and report filters', t => {
 
-    fixture(t);
+    const db = fixture(t);
 
     assert.equal(
-        searchReports({ q: '지갑' }).total,
+        searchReports(db, { q: '지갑' }).total,
         2
     );
 
     assert.equal(
-        searchReports({ reportType: 'FOUND' }).total,
+        searchReports(db, { reportType: 'FOUND' }).total,
         3
     );
 
     assert.equal(
-        searchReports({ category: '전자기기' }).total,
+        searchReports(db, { category: '전자기기' }).total,
         2
     );
 
     assert.equal(
-        searchReports({ place: '중앙도서관' }).total,
+        searchReports(db, { place: '중앙도서관' }).total,
         3
     );
 
     assert.equal(
-        searchReports({ status: 'REPORTED' }).total,
+        searchReports(db, { status: 'REPORTED' }).total,
         6
     );
 
     assert.equal(
-        searchReports({ q: '존재하지 않는 물품' }).total,
+        searchReports(db, { q: '존재하지 않는 물품' }).total,
         0
     );
 });
@@ -249,10 +249,10 @@ test('search supports keyword and report filters', t => {
 
 test('search supports combined filters and dates', t => {
 
-    fixture(t);
+    const db = fixture(t);
 
     assert.equal(
-        searchReports({
+        searchReports(db, {
             q: '지갑',
             reportType: 'FOUND'
         }).total,
@@ -260,7 +260,7 @@ test('search supports combined filters and dates', t => {
     );
 
     assert.equal(
-        searchReports({
+        searchReports(db, {
             startDate: '2026-11-18',
             endDate: '2026-11-18'
         }).total,
@@ -271,14 +271,14 @@ test('search supports combined filters and dates', t => {
 
 test('search supports pagination', t => {
 
-    fixture(t);
+    const db = fixture(t);
 
-    const first = searchReports({
+    const first = searchReports(db, {
         page: '1',
         limit: '2'
     });
 
-    const second = searchReports({
+    const second = searchReports(db, {
         page: '2',
         limit: '2'
     });
@@ -308,9 +308,9 @@ test('search supports pagination', t => {
 
 test('report detail returns the selected report', t => {
 
-    fixture(t);
+    const db = fixture(t);
 
-    const result = getReportDetail(1);
+    const result = getReportDetail(db, 1);
 
     assert.equal(result.report_id, 1);
     assert.equal(result.item_name, '검은색 지갑');
@@ -320,10 +320,10 @@ test('report detail returns the selected report', t => {
 
 test('report detail excludes missing and deleted reports', t => {
 
-    fixture(t);
+    const db = fixture(t);
 
-    assert.equal(getReportDetail(999), null);
-    assert.equal(getReportDetail(7), null);
+    assert.equal(getReportDetail(db, 999), null);
+    assert.equal(getReportDetail(db, 7), null);
 });
 
 
@@ -383,10 +383,10 @@ test('matching generates candidates and prevents duplicates', t => {
 
     const db = fixture(t);
 
-    const wallet = generateMatchesForReport(1, 1);
-    const airpods = generateMatchesForReport(3, 1);
-    const umbrella = generateMatchesForReport(5, 1);
-    const duplicate = generateMatchesForReport(1, 1);
+    const wallet = generateMatchesForReport(db, 1, 1);
+    const airpods = generateMatchesForReport(db, 3, 1);
+    const umbrella = generateMatchesForReport(db, 5, 1);
+    const duplicate = generateMatchesForReport(db, 1, 1);
 
     assert.equal(wallet.created, 1);
     assert.equal(wallet.compared, 3);
@@ -416,10 +416,10 @@ test('matching generates candidates and prevents duplicates', t => {
 
 test('matching generation rejects reports owned by other users', t => {
 
-    fixture(t);
+    const db = fixture(t);
 
     assert.throws(
-        () => generateMatchesForReport(1, 2),
+        () => generateMatchesForReport(db, 1, 2),
         {
             status: 404,
             code: 'NOT_FOUND'
@@ -436,7 +436,7 @@ test('matching results are scoped to the report owners', t => {
 
     const db = fixture(t);
 
-    generateMatchesForReport(1, 1);
+    generateMatchesForReport(db, 1, 1);
 
     const owner = callController(getMatches, {
         db,
@@ -499,8 +499,8 @@ test('admin can list and filter matching candidates', t => {
 
     const db = fixture(t);
 
-    generateMatchesForReport(1, 1);
-    generateMatchesForReport(3, 1);
+    generateMatchesForReport(db, 1, 1);
+    generateMatchesForReport(db, 3, 1);
 
     assert.equal(
         listAdminMatches(db).total,
@@ -527,7 +527,7 @@ test('admin confirms and releases a match with audit records', t => {
 
     const db = fixture(t);
 
-    generateMatchesForReport(1, 1);
+    generateMatchesForReport(db, 1, 1);
 
     reviewMatch(db, 1, 3, 'CONFIRM');
 
@@ -575,7 +575,7 @@ test('admin rejects a candidate without changing report states', t => {
 
     const db = fixture(t);
 
-    generateMatchesForReport(3, 1);
+    generateMatchesForReport(db, 3, 1);
 
     reviewMatch(db, 1, 3, 'REJECT');
 
@@ -608,7 +608,7 @@ test('admin rejects invalid match state transitions', t => {
 
     const db = fixture(t);
 
-    generateMatchesForReport(1, 1);
+    generateMatchesForReport(db, 1, 1);
 
     assert.throws(
         () => reviewMatch(db, 1, 3, 'RELEASE'),
@@ -634,7 +634,7 @@ test('admin prevents conflicting confirmed matches', t => {
 
     const db = fixture(t);
 
-    generateMatchesForReport(1, 1);
+    generateMatchesForReport(db, 1, 1);
 
     db.exec(`
         INSERT INTO matches (
@@ -668,7 +668,7 @@ test('admin prevents releasing a match during handover', t => {
 
     const db = fixture(t);
 
-    generateMatchesForReport(1, 1);
+    generateMatchesForReport(db, 1, 1);
 
     reviewMatch(db, 1, 3, 'CONFIRM');
 
@@ -748,7 +748,7 @@ test('ordinary users cannot review matches', t => {
 
     const db = fixture(t);
 
-    generateMatchesForReport(1, 1);
+    generateMatchesForReport(db, 1, 1);
 
     assert.throws(
         () => reviewMatch(db, 1, 1, 'CONFIRM'),

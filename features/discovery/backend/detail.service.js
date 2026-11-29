@@ -1,11 +1,9 @@
 
-import { openDatabase } from '../../../shared/backend/database.js';
+
 
 // 신고 ID를 이용하여 상세 정보 조회
-export function getReportDetail(reportId) {
-    const db = openDatabase();
-
-    try {
+export function getReportDetail(db, reportId) {
+  {
         const report = db.prepare(`
             SELECT
                 report_id,
@@ -15,6 +13,7 @@ export function getReportDetail(reportId) {
                 place,
                 occurred_at,
                 description,
+                storage_place,
                 status,
                 created_at,
                 updated_at
@@ -44,7 +43,5 @@ export function getReportDetail(reportId) {
             photos
         };
 
-    } finally {
-        db.close();
     }
 }

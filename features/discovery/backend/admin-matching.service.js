@@ -346,6 +346,12 @@ export function reviewMatch(db, matchId, adminId, action) {
                 );
             }
 
+            // 후보 생성 이후의 변경을 확정 직전에 다시 검사합니다.
+            const comparison = calculateSimilarity(lost, found);
+            if (!comparison.isCandidate) {
+                throw new HttpError(409, 'STALE_MATCH', '신고 내용이 변경되어 매칭 조건을 충족하지 않습니다.');
+            }
+            db.prepare('UPDATE matches SET similarity = ? WHERE match_id = ?').run(comparison.similarity, matchId);
             nextStatus = 'CONFIRMED';
 
             updateReportStatus(
