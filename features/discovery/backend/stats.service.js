@@ -113,40 +113,16 @@ export function getStatistics(db, query = {}) {
 
             COUNT(*) AS totalReports,
 
-            COUNT(
-                CASE WHEN report_type = 'LOST'
-                THEN 1 END
-            ) AS lostReports,
+            COUNT(CASE WHEN report_type = 'LOST' THEN 1 END) AS lostReports,
 
-            COUNT(
-                CASE WHEN report_type = 'FOUND'
-                THEN 1 END
-            ) AS foundReports,
+            COUNT(CASE WHEN report_type = 'FOUND' THEN 1 END) AS foundReports,
 
-            COUNT(
-                CASE WHEN status = 'MATCHED'
-                THEN 1 END
-            ) AS matchedReports,
+            COUNT(CASE WHEN status = 'MATCHED' THEN 1 END) AS matchedReports,
 
-            COUNT(
-                CASE WHEN report_type = 'FOUND'
-                    AND status = 'HANDED_OVER'
-                THEN 1 END
-            ) AS completedFoundReports,
+            COUNT(CASE WHEN report_type = 'FOUND' AND status = 'HANDED_OVER' THEN 1 END) AS completedFoundReports,
 
-            COUNT(
-                CASE WHEN status IN (
-                    'REPORTED',
-                    'RECEIVED',
-                    'STORED',
-                    'MATCHED',
-                    'HANDOVER_IN_PROGRESS'
-                )
-                THEN 1 END
-            ) AS pendingReports
-
+            COUNT(CASE WHEN status IN ( 'REPORTED', 'RECEIVED', 'STORED', 'MATCHED', 'HANDOVER_IN_PROGRESS' ) THEN 1 END) AS pendingReports
         FROM reports
-
         WHERE ${where}
 
     `).get(...params);
@@ -156,13 +132,9 @@ export function getStatistics(db, query = {}) {
         SELECT
             report_type,
             COUNT(*) AS count
-
         FROM reports
-
         WHERE ${where}
-
         GROUP BY report_type
-
         ORDER BY report_type
 
     `).all(...params);
@@ -174,22 +146,12 @@ export function getStatistics(db, query = {}) {
 
             COUNT(*) AS count,
 
-            COUNT(
-                CASE WHEN report_type = 'LOST'
-                THEN 1 END
-            ) AS lostCount,
+            COUNT(CASE WHEN report_type = 'LOST' THEN 1 END) AS lostCount,
 
-            COUNT(
-                CASE WHEN report_type = 'FOUND'
-                THEN 1 END
-            ) AS foundCount
-
+            COUNT(CASE WHEN report_type = 'FOUND' THEN 1 END) AS foundCount
         FROM reports
-
         WHERE ${where}
-
         GROUP BY category
-
         ORDER BY count DESC, category
 
     `).all(...params);
@@ -199,13 +161,9 @@ export function getStatistics(db, query = {}) {
         SELECT
             status,
             COUNT(*) AS count
-
         FROM reports
-
         WHERE ${where}
-
         GROUP BY status
-
         ORDER BY count DESC, status
 
     `).all(...params);
@@ -218,22 +176,12 @@ export function getStatistics(db, query = {}) {
 
             COUNT(*) AS count,
 
-            COUNT(
-                CASE WHEN report_type = 'LOST'
-                THEN 1 END
-            ) AS lostCount,
+            COUNT(CASE WHEN report_type = 'LOST' THEN 1 END) AS lostCount,
 
-            COUNT(
-                CASE WHEN report_type = 'FOUND'
-                THEN 1 END
-            ) AS foundCount
-
+            COUNT(CASE WHEN report_type = 'FOUND' THEN 1 END) AS foundCount
         FROM reports
-
         WHERE ${where}
-
         GROUP BY substr(created_at, 1, 10)
-
         ORDER BY date
 
     `).all(...params);
@@ -245,48 +193,22 @@ export function getStatistics(db, query = {}) {
 
             COUNT(*) AS totalRequests,
 
-            COUNT(
-                CASE WHEN status = 'REQUESTED'
-                THEN 1 END
-            ) AS requested,
+            COUNT(CASE WHEN status = 'REQUESTED' THEN 1 END) AS requested,
 
-            COUNT(
-                CASE WHEN status = 'UNDER_REVIEW'
-                THEN 1 END
-            ) AS underReview,
+            COUNT(CASE WHEN status = 'UNDER_REVIEW' THEN 1 END) AS underReview,
 
-            COUNT(
-                CASE WHEN status = 'APPROVED'
-                THEN 1 END
-            ) AS approved,
+            COUNT(CASE WHEN status = 'APPROVED' THEN 1 END) AS approved,
 
-            COUNT(
-                CASE WHEN status = 'REJECTED'
-                THEN 1 END
-            ) AS rejected,
+            COUNT(CASE WHEN status = 'REJECTED' THEN 1 END) AS rejected,
 
-            COUNT(
-                CASE WHEN status = 'COMPLETED'
-                THEN 1 END
-            ) AS completed,
+            COUNT(CASE WHEN status = 'COMPLETED' THEN 1 END) AS completed,
 
-            COUNT(
-                CASE WHEN status IN (
-                    'REQUESTED',
-                    'UNDER_REVIEW',
-                    'APPROVED'
-                )
-                THEN 1 END
-            ) AS pendingRequests
-
+            COUNT(CASE WHEN status IN ( 'REQUESTED', 'UNDER_REVIEW', 'APPROVED' ) THEN 1 END) AS pendingRequests
         FROM handover_requests
-
         WHERE found_report_id IN (
 
             SELECT report_id
-
             FROM reports
-
             WHERE ${where}
               AND report_type = 'FOUND'
         )
@@ -305,11 +227,8 @@ export function getStatistics(db, query = {}) {
     // 8. 전체 카테고리 필터 선택지
     const categories = db.prepare(`
         SELECT DISTINCT category
-
         FROM reports
-
         WHERE deleted_at IS NULL
-
         ORDER BY category
 
     `).all().map(row => row.category);

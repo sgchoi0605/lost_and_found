@@ -1,3 +1,5 @@
+import { getSafePhotoUrl } from './discovery-common.js';
+import { statusLabels } from './discovery-common.js';
 
 import { api } from '../../../../shared/frontend/js/api.js';
 
@@ -20,17 +22,6 @@ let activeConditions = new URLSearchParams();
 
 const LIMIT = 20;
 
-// 신고 상태를 한글로 표시
-const statusLabels = {
-    REPORTED: '신고됨',
-    RECEIVED: '접수됨',
-    STORED: '보관 중',
-    MATCHED: '매칭됨',
-    HANDOVER_IN_PROGRESS: '인계 진행 중',
-    HANDED_OVER: '인계 완료',
-    DISPOSED: '폐기',
-    TRANSFERRED: '이관'
-};
 
 // 안전한 텍스트 요소 생성
 function createText(tag, text) {
@@ -53,12 +44,9 @@ function createReportCard(report) {
     // 등록된 사진이 있는 경우 표시
     if (report.photo_url) {
         try {
-            const url = new URL(
-                report.photo_url,
-                window.location.origin
-            );
+            const url = getSafePhotoUrl(report.photo_url);
 
-            if (url.origin === window.location.origin) {
+            if (url) {
                 const image = document.createElement('img');
                 image.src = url.href;
                 image.alt = report.item_name;

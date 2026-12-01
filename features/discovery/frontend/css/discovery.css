@@ -4,6 +4,8 @@
    ======================================== */
 
 :root {
+    --discovery-surface: #f7f4ef;
+    --discovery-text: #625e57;
     --discovery-bg: #f3eee7;
     --discovery-paper: #fffefa;
     --discovery-brown: #946348;
@@ -328,7 +330,7 @@ main.form-card {
     gap: 12px;
     padding: 22px;
     margin: 25px 0;
-    background: #f7f4ef;
+    background: var(--discovery-surface);
     border: 1px solid var(--discovery-line);
     border-radius: 15px;
 }
@@ -421,7 +423,7 @@ main.form-card {
 
 #reportDetail dt {
     font-weight: 700;
-    background: #f7f4ef;
+    background: var(--discovery-surface);
     color: var(--discovery-dark);
 }
 
@@ -540,7 +542,7 @@ main.form-card {
 .match-report-panel p {
     margin: 7px 0;
     font-size: 13px;
-    color: #625e57;
+    color: var(--discovery-text);
 }
 
 .match-report-panel a {
@@ -587,7 +589,7 @@ main.form-card {
     margin: 25px 0;
     border: 1px solid var(--discovery-line);
     border-radius: 12px;
-    background: #f7f4ef;
+    background: var(--discovery-surface);
 }
 
 .admin-filter h2 {
@@ -641,7 +643,7 @@ main.form-card {
 
 .review-info {
     padding: 15px 18px;
-    background: #f7f4ef;
+    background: var(--discovery-surface);
     border-radius: 10px;
     margin-top: 20px;
 }
@@ -682,7 +684,7 @@ main.admin-stats-page {
     margin: 25px 0;
     border: 1px solid var(--discovery-line);
     border-radius: 15px;
-    background: #f7f4ef;
+    background: var(--discovery-surface);
 }
 
 .stats-filter h2 {
@@ -859,7 +861,7 @@ main.admin-stats-page {
 }
 
 .stats-table td {
-    color: #625e57;
+    color: var(--discovery-text);
 }
 
 .stats-table tbody tr:nth-child(even) {
@@ -998,10 +1000,7 @@ main.admin-stats-page {
         grid-template-columns: 1fr;
     }
 
-    .form-card .match-card {
-        padding: 16px;
-    }
-
+    .form-card .match-card,
     .match-report-panel {
         padding: 16px;
     }

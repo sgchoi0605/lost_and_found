@@ -1,3 +1,4 @@
+import { readMatchReports } from './matching.repository.js';
 
 import { HttpError } from '../../../shared/backend/error.middleware.js';
 
@@ -102,25 +103,7 @@ export function listAdminMatches(db, {
 
     const items = rows.map(row => {
 
-        const lost = {
-            report_id: row.lost_report_id,
-            report_type: 'LOST',
-            item_name: row.lost_name,
-            category: row.lost_category,
-            place: row.lost_place,
-            occurred_at: row.lost_time,
-            status: row.lost_status
-        };
-
-        const found = {
-            report_id: row.found_report_id,
-            report_type: 'FOUND',
-            item_name: row.found_name,
-            category: row.found_category,
-            place: row.found_place,
-            occurred_at: row.found_time,
-            status: row.found_status
-        };
+        const { lost, found } = readMatchReports(row);
 
         const comparison =
             calculateSimilarity(lost, found);

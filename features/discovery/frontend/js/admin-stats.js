@@ -1,3 +1,4 @@
+import { createElement, adminStatusLabels as statusLabels } from './discovery-common.js';
 
 import { api } from '../../../../shared/frontend/js/api.js';
 
@@ -43,32 +44,7 @@ const typeLabels = {
     FOUND: '습득물'
 };
 
-const statusLabels = {
-    REPORTED: '신고됨',
-    RECEIVED: '접수됨',
-    STORED: '보관 중',
-    MATCHED: '매칭됨',
-    HANDOVER_IN_PROGRESS: '인계 진행 중',
-    HANDED_OVER: '인계 완료',
-    DISPOSED: '폐기됨',
-    TRANSFERRED: '이관됨'
-};
 
-// 안전한 화면 요소 생성
-function createElement(tag, className, text) {
-
-    const element = document.createElement(tag);
-
-    if (className) {
-        element.className = className;
-    }
-
-    if (text !== undefined) {
-        element.textContent = text;
-    }
-
-    return element;
-}
 
 // 숫자 표시 형식
 function formatCount(value) {
