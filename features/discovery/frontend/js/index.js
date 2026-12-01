@@ -1,3 +1,5 @@
+import { getSafePhotoUrl } from './discovery-common.js';
+import { createElement, statusLabels, formatDateOnly as formatDate } from './discovery-common.js';
 
 import { api } from '../../../../shared/frontend/js/api.js';
 
@@ -17,40 +19,8 @@ const matchMessage = document.getElementById('matchMessage');
 
 let currentUser = null;
 
-const statusLabels = {
-    REPORTED: '신고됨',
-    RECEIVED: '접수됨',
-    STORED: '보관 중',
-    MATCHED: '매칭됨',
-    HANDOVER_IN_PROGRESS: '인계 진행 중',
-    HANDED_OVER: '인계 완료',
-    DISPOSED: '폐기',
-    TRANSFERRED: '이관'
-};
 
-// 안전한 화면 요소 생성
-function createElement(tag, className, text) {
-    const element = document.createElement(tag);
 
-    if (className) {
-        element.className = className;
-    }
-
-    if (text !== undefined) {
-        element.textContent = text;
-    }
-
-    return element;
-}
-
-// 날짜 형식 변환
-function formatDate(value) {
-    const date = new Date(value);
-
-    return Number.isNaN(date.getTime())
-        ? '날짜 정보 없음'
-        : date.toLocaleDateString('ko-KR');
-}
 
 // 카테고리별 이미지 대체 표시
 function getCategoryStyle(category) {
@@ -92,12 +62,9 @@ function createFoundCard(report) {
     if (report.photo_url) {
 
         try {
-            const url = new URL(
-                report.photo_url,
-                window.location.origin
-            );
+            const url = getSafePhotoUrl(report.photo_url);
 
-            if (url.origin === window.location.origin) {
+            if (url) {
 
                 const image = document.createElement('img');
 

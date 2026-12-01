@@ -62,6 +62,7 @@ export function searchReports(db, query = {}) {
 
   const page = Number(query.page ?? 1);
   const limit = Number(query.limit ?? 20);
+  const offset = (page - 1) * limit;
 
   if (
     !Number.isSafeInteger(page) ||
@@ -69,7 +70,7 @@ export function searchReports(db, query = {}) {
     !Number.isInteger(limit) ||
     limit < 1 ||
     limit > 100 ||
-    !Number.isSafeInteger((page - 1) * limit)
+    !Number.isSafeInteger(offset)
   ) {
     validationError('페이지 또는 조회 개수가 올바르지 않습니다.');
   }
@@ -125,41 +126,39 @@ export function searchReports(db, query = {}) {
   }
 
   const where = conditions.join(' AND ');
-  {
-    const { total } = db.prepare(`
-      SELECT COUNT(*) AS total
-      FROM reports r
-      WHERE ${where}
-    `).get(...params);
+  const { total } = db.prepare(`
+    SELECT COUNT(*) AS total
+    FROM reports r
+    WHERE ${where}
+  `).get(...params);
 
-    const items = db.prepare(`
-      SELECT
-        r.report_id,
-        r.report_type,
-        r.item_name,
-        r.category,
-        r.place,
-        r.occurred_at,
-        r.status,
-        r.created_at,
-        (
-          SELECT p.photo_url
-          FROM report_photos p
-          WHERE p.report_id = r.report_id
-          ORDER BY p.sort_order, p.photo_id
-          LIMIT 1
-        ) AS photo_url
-      FROM reports r
-      WHERE ${where}
-      ORDER BY r.created_at DESC, r.report_id DESC
-      LIMIT ? OFFSET ?
-    `).all(...params, limit, (page - 1) * limit);
+  const items = db.prepare(`
+    SELECT
+      r.report_id,
+      r.report_type,
+      r.item_name,
+      r.category,
+      r.place,
+      r.occurred_at,
+      r.status,
+      r.created_at,
+      (
+        SELECT p.photo_url
+        FROM report_photos p
+        WHERE p.report_id = r.report_id
+        ORDER BY p.sort_order, p.photo_id
+        LIMIT 1
+      ) AS photo_url
+    FROM reports r
+    WHERE ${where}
+    ORDER BY r.created_at DESC, r.report_id DESC
+    LIMIT ? OFFSET ?
+  `).all(...params, limit, offset);
 
-    return {
-      items,
-      total,
-      page,
-      limit
-    };
-  }
+  return {
+    items,
+    total,
+    page,
+    limit
+  };
 }

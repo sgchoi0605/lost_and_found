@@ -1,3 +1,5 @@
+import { readMatchReports } from './matching.repository.js';
+import { positiveId } from './validation.js';
 
 import {
     calculateSimilarity,
@@ -5,25 +7,6 @@ import {
 } from './matching.service.js';
 
 import { HttpError } from '../../../shared/backend/error.middleware.js';
-
-// 양의 정수 검증
-function positiveId(value) {
-    const number = Number(value);
-
-    if (
-        typeof value !== 'string' ||
-        !/^[1-9]\d*$/.test(value) ||
-        !Number.isSafeInteger(number)
-    ) {
-        throw new HttpError(
-            400,
-            'VALIDATION_ERROR',
-            '잘못된 ID 또는 페이지 번호입니다.'
-        );
-    }
-
-    return number;
-}
 
 // 페이지네이션 검증
 function pagination(query) {
@@ -177,13 +160,13 @@ export function getMatches(req, res, next) {
                 m.status,
                 m.source,
                 m.created_at,
-                l.report_id AS lost_id,
+                l.report_id AS lost_report_id,
                 l.item_name AS lost_name,
                 l.category AS lost_category,
                 l.place AS lost_place,
                 l.occurred_at AS lost_time,
                 l.status AS lost_status,
-                f.report_id AS found_id,
+                f.report_id AS found_report_id,
                 f.item_name AS found_name,
                 f.category AS found_category,
                 f.place AS found_place,
@@ -196,25 +179,7 @@ export function getMatches(req, res, next) {
 
         const items = rows.map(row => {
 
-            const lost = {
-                report_id: row.lost_id,
-                report_type: 'LOST',
-                item_name: row.lost_name,
-                category: row.lost_category,
-                place: row.lost_place,
-                occurred_at: row.lost_time,
-                status: row.lost_status
-            };
-
-            const found = {
-                report_id: row.found_id,
-                report_type: 'FOUND',
-                item_name: row.found_name,
-                category: row.found_category,
-                place: row.found_place,
-                occurred_at: row.found_time,
-                status: row.found_status
-            };
+            const { lost, found } = readMatchReports(row);
 
             const comparison =
                 calculateSimilarity(lost, found);
