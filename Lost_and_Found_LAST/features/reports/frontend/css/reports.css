@@ -1,0 +1,156 @@
+/* [B] 분실·습득 신고 화면의 전용 스타일입니다. */
+
+/* 목록 화면 상단의 제목과 버튼·필터 영역을 정렬합니다. */
+.list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.list-header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* 로그인 제한이나 조회 오류 등 안내 문구 박스입니다. */
+.report-notice {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid #d9b5a6;
+  border-radius: 5px;
+  background: #fdf4f0;
+  color: #8f3a1f;
+  font-size: 13px;
+}
+
+/* 신고 목록을 세로로 나열합니다. */
+.my-report-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* 개별 신고 항목 카드의 배치를 지정합니다. */
+.my-report-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fff;
+}
+
+.my-report-info {
+  display: grid;
+  gap: 6px;
+}
+
+.my-report-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.my-report-info b {
+  font-size: 14px;
+}
+
+.my-report-info small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.my-report-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+/* 관리자 신고 관리 카드의 최대 너비를 넓힙니다. */
+.admin-reports-card {
+  width: min(860px, 100%);
+}
+
+/* 필터 및 상태 변경용 선택 상자 스타일을 지정합니다. */
+.status-select {
+  border: 1px solid #a99485;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 4px;
+  padding: 9px 12px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+/* 모바일 화면에서는 목록 항목을 세로로 배치합니다. */
+@media (max-width: 620px) {
+  .my-report-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.report-pagination, .report-search { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 20px 0; }
+.report-search input { flex: 1; min-width: 160px; padding: 10px; }
+
+/* 신규 신고 화면: 선택 사진 미리보기 및 분 단위 발생 일시 입력 */
+.form-page-main[hidden] { display: none; }
+/* 사진을 선택하면 기존 업로드 박스 자체에 표시합니다. */
+.report-form-card .upload-zone.has-photos {
+  padding: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  place-content: stretch;
+  justify-items: stretch;
+  gap: 8px;
+}
+.report-form-card .upload-zone > .report-photo-preview {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+}
+.report-photo-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.report-photo-item { display: grid; gap: 5px; min-width: 0; }
+.report-photo-item img { display: block; width: 100%; height: 132px; object-fit: contain; background: #fffefa; border-radius: 4px; }
+.report-photo-caption { font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+.report-form-card .upload-zone.has-photos > small { font-size: 11px; overflow-wrap: anywhere; }
+.report-datetime { min-width: 0; margin: 0; padding: 12px; border: 1px solid #a99485; border-radius: 5px; }
+.report-datetime legend { padding: 0 5px; font-size: 12px; font-weight: 700; color: var(--ink); }
+.report-datetime-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.report-datetime-fields input { min-width: 0; font-size: 14px; }
+.report-datetime-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.report-datetime-actions .btn { flex-shrink: 0; }
+#dateTimeStatus { font-size: 11px; color: var(--muted); }
+#dateTimeStatus.is-confirmed { color: #42664b; font-weight: 700; }
+@media (max-width: 480px) {
+  .report-datetime-fields { grid-template-columns: 1fr; }
+  .report-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* 공통 업로드 스타일이 hidden 상태를 덮어쓰지 않도록 보호합니다. */
+.report-form-card .upload-zone [hidden] { display: none !important; }
+
+/* 사진 누적 선택: 기존 점선 영역 내부에 최대 3개의 슬롯을 배치합니다. */
+.report-form-card .upload-zone { cursor: default; }
+.report-form-card .upload-zone:not(.has-photos) { place-content: stretch; grid-template-columns: minmax(0, 1fr); padding: 10px; }
+.report-photo-start { display: grid; justify-items: center; align-content: center; gap: 5px; width: 100%; min-height: 100px; border: 0; background: transparent; color: var(--ink); cursor: pointer; font: inherit; }
+.report-photo-item { position: relative; align-content: start; background: #fffefa; border: 1px solid #d9c8ba; border-radius: 5px; padding: 5px; }
+.report-photo-remove { position: absolute; right: 5px; top: 5px; width: 28px; height: 28px; border: 1px solid #a99485; border-radius: 50%; background: #fff; color: #594034; font-size: 20px; line-height: 1; cursor: pointer; }
+.report-photo-add { min-width: 0; min-height: 150px; display: grid; align-content: center; justify-items: center; gap: 6px; border: 1px dashed #a99485; border-radius: 5px; background: #fffefa; color: #765746; cursor: pointer; font: inherit; font-size: 12px; }
+.report-photo-add > span:first-child { font-size: 28px; line-height: 1; }
+.report-photo-start:focus-visible, .report-photo-add:focus-visible, .report-photo-remove:focus-visible { outline: 2px solid #765746; outline-offset: 2px; }

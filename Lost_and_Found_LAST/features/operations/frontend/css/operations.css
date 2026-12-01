@@ -1,0 +1,452 @@
+/* [D] 인계·보관 화면 전용 스타일입니다. 공통 base.css·components.css와 충돌하지 않도록 ops- 접두사로 한정합니다. */
+
+.ops-page {
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.ops-header {
+  background: #fff;
+  border-bottom: 2px solid var(--brown);
+  padding: 14px 4vw;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ops-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ops-nav a {
+  padding: 8px 12px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ops-nav a:hover {
+  border-color: var(--brown);
+}
+
+.ops-nav a[aria-current='page'] {
+  background: var(--brown);
+  border-color: var(--brown-dark);
+  color: #fff;
+}
+
+.ops-main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 4vw 60px;
+}
+
+.ops-main-narrow {
+  max-width: 720px;
+}
+
+.ops-title {
+  margin-bottom: 24px;
+}
+
+.ops-title h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  letter-spacing: -0.03em;
+}
+
+.ops-title p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.ops-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.ops-card h2 {
+  margin: 0 0 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 18px;
+}
+
+.ops-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.ops-summary-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 18px;
+}
+
+.ops-summary-card h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.ops-summary-card strong {
+  display: block;
+  font-size: 26px;
+  color: var(--brown);
+}
+
+.ops-summary-card.ops-summary-warn strong {
+  color: #a16207;
+}
+
+.ops-summary-card.ops-summary-danger strong {
+  color: #b91c1c;
+}
+
+.ops-summary-card.ops-summary-done strong {
+  color: var(--sage-dark);
+}
+
+.ops-form {
+  display: grid;
+  gap: 16px;
+}
+
+.ops-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.ops-field {
+  display: grid;
+  gap: 6px;
+}
+
+.ops-field label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ops-field input,
+.ops-field select,
+.ops-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #c9c2b8;
+  border-radius: 5px;
+  background: #fff;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.ops-field textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.ops-field small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ops-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.ops-filters input,
+.ops-filters select {
+  flex: 1 1 180px;
+  padding: 10px 12px;
+  border: 1px solid #c9c2b8;
+  border-radius: 5px;
+  background: #fff;
+  font-size: 14px;
+}
+
+.ops-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.ops-btn-approve {
+  background: var(--sage-dark);
+  border-color: var(--sage-dark);
+  color: #fff;
+}
+
+.ops-btn-danger {
+  background: #b91c1c;
+  border-color: #991b1b;
+  color: #fff;
+}
+
+.ops-page button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ops-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ops-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+.ops-table th,
+.ops-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.ops-table th {
+  background: #f5f2ec;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ops-table tr.ops-row-highlight {
+  background: #fef9c3;
+}
+
+.ops-table a {
+  color: var(--brown);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ops-table a:hover {
+  text-decoration: underline;
+}
+
+.ops-detail-list {
+  display: grid;
+  gap: 0;
+}
+
+.ops-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.ops-detail-row:last-child {
+  border-bottom: 0;
+}
+
+.ops-detail-row span {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.ops-detail-row strong,
+.ops-detail-row p {
+  margin: 0;
+  text-align: right;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.ops-item-box {
+  background: #f7f4ee;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+.ops-item-box h2 {
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+  font-size: 16px;
+}
+
+.ops-card-list {
+  display: grid;
+  gap: 14px;
+}
+
+.ops-status-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 18px;
+}
+
+.ops-status-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ops-status-card-head a {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--brown-dark);
+  text-decoration: none;
+}
+
+.ops-status-card-head a:hover {
+  text-decoration: underline;
+}
+
+.ops-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ops-badge-requested {
+  background: var(--sand-soft);
+  color: #8d7140;
+}
+
+.ops-badge-review {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.ops-badge-approved {
+  background: var(--sage-soft);
+  color: var(--sage-dark);
+}
+
+.ops-badge-rejected {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.ops-badge-completed {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.ops-badge-stored {
+  background: var(--sage-soft);
+  color: var(--sage-dark);
+}
+
+.ops-badge-warning {
+  background: #fef3c7;
+  color: #a16207;
+}
+
+.ops-badge-danger {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.ops-badge-closed {
+  background: #eceae4;
+  color: var(--muted);
+}
+
+.ops-message {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.ops-message-error {
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+.ops-message-ok {
+  color: #166534;
+  font-weight: 700;
+}
+
+.ops-empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 28px 12px;
+  margin: 0;
+}
+
+.ops-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.ops-pagination span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.ops-panel-highlight {
+  border-color: var(--brown);
+  background: #fcfaf6;
+}
+
+@media (max-width: 640px) {
+  .ops-header {
+    padding: 12px 16px;
+  }
+
+  .ops-main {
+    padding: 20px 16px 48px;
+  }
+
+  .ops-card {
+    padding: 18px;
+  }
+
+  .ops-detail-row {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ops-detail-row strong,
+  .ops-detail-row p {
+    text-align: left;
+  }
+}
