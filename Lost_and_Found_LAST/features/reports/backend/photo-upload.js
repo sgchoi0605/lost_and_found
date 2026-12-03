@@ -122,7 +122,8 @@ export function preparePhotos(photosInput) {
         continue;
       }
 
-      if (!isSafeInternalPhotoPath(value)) {
+      // 다른 신고의 업로드 주소를 재등록해 삭제된 사진을 다시 공개할 수 없게 합니다.
+      if (!isSafeInternalPhotoPath(value) || value.startsWith(PHOTO_URL_PREFIX)) {
         throw new HttpError(400, 'VALIDATION_ERROR', '허용되지 않는 사진 경로입니다.');
       }
       photoUrls.push(value);
@@ -135,9 +136,19 @@ export function preparePhotos(photosInput) {
   return { photoUrls, savedFiles };
 }
 
-// 저장된 사진 파일을 파일명 검증 후 읽어 응답용 버퍼와 MIME 타입을 반환합니다.
-export function readUploadedPhoto(fileName) {
+// 삭제되지 않은 신고에 연결된 업로드 사진만 제공합니다.
+export function readUploadedPhoto(db, fileName) {
   if (typeof fileName !== 'string' || !SAFE_FILE_NAME.test(fileName)) {
+    throw new HttpError(404, 'PHOTO_NOT_FOUND', '사진을 찾을 수 없습니다.');
+  }
+
+  const publicPhoto = db.prepare(
+    `SELECT 1 FROM report_photos p
+     JOIN reports r ON r.report_id = p.report_id
+     WHERE p.photo_url = ? AND r.deleted_at IS NULL
+     LIMIT 1`,
+  ).get(`${PHOTO_URL_PREFIX}${fileName}`);
+  if (!publicPhoto) {
     throw new HttpError(404, 'PHOTO_NOT_FOUND', '사진을 찾을 수 없습니다.');
   }
 

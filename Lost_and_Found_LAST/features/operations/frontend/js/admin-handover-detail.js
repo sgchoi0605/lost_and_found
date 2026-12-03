@@ -223,11 +223,14 @@ async function init() {
 
     try {
       if (currentHandover.storage_id) {
+        // 장소만 수정할 때 날짜를 다시 보내면 기존 기한의 시각이 사라집니다.
+        const deadlineChanged = storageDeadline &&
+          storageDeadline !== toDateInputValue(currentHandover.storage_deadline);
         await api(`/api/operations/admin/storage/${currentHandover.storage_id}`, {
           method: 'PATCH',
           body: {
             storagePlace,
-            ...(storageDeadline ? { storageDeadline } : {}),
+            ...(deadlineChanged ? { storageDeadline } : {}),
           },
         });
       } else {

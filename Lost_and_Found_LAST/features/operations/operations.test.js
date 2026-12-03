@@ -255,17 +255,33 @@ test('admin handover review and completion enforce role, forward-only transition
     'HANDOVER_IN_PROGRESS',
   );
 
+  // 신청 전이나 미래 시각을 입력해도 승인 상태는 유지됩니다.
+  const completedAt = new Date().toISOString();
+  for (const invalidCompletedAt of [
+    new Date(Date.parse(created.body.data.created_at) - 1).toISOString(),
+    new Date(Date.now() + 60_000).toISOString(),
+  ]) {
+    const invalidComplete = await f.request(
+      `/api/operations/admin/handovers/${requestId}/complete`,
+      'POST',
+      { recipientName: '홍길동', completedAt: invalidCompletedAt },
+      f.admin.cookie,
+    );
+    assert.equal(invalidComplete.status, 400);
+    assert.equal(invalidComplete.body.error.code, 'VALIDATION_ERROR');
+  }
+
   // 실물 인계 완료 (수령인 + 완료 일시 기록 + reports·storage_records 동시 HANDED_OVER)
   const completed = await f.request(
     `/api/operations/admin/handovers/${requestId}/complete`,
     'POST',
-    { recipientName: '홍길동', completedAt: '2026-11-26T05:00:00.000Z' },
+    { recipientName: '홍길동', completedAt },
     f.admin.cookie,
   );
   assert.equal(completed.status, 200);
   assert.equal(completed.body.data.status, 'COMPLETED');
   assert.equal(completed.body.data.recipient_name, '홍길동');
-  assert.equal(completed.body.data.completed_at, '2026-11-26T05:00:00.000Z');
+  assert.equal(completed.body.data.completed_at, completedAt);
 
   assert.equal(
     f.db.prepare('SELECT status FROM reports WHERE report_id = ?').get(found.report_id).status,

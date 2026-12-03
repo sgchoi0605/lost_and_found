@@ -347,11 +347,13 @@ async function init() {
       setMessage(actionPanelMessage, '보관 장소와 보관 기한을 입력해주세요.', 'error');
       return;
     }
+    // 날짜가 그대로면 기존 기한의 시·분·초를 보존합니다.
+    const deadlineChanged = storageDeadline !== toDateInputValue(activeStorage.storage_deadline);
     setMessage(actionPanelMessage, '보관 정보를 저장하는 중입니다...');
     try {
       await api(`/api/operations/admin/storage/${activeStorage.storage_id}`, {
         method: 'PATCH',
-        body: { storagePlace, storageDeadline },
+        body: { storagePlace, ...(deadlineChanged ? { storageDeadline } : {}) },
       });
       showToast('보관 정보가 수정되었습니다.');
       closeActionPanel();

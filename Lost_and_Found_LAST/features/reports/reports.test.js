@@ -254,10 +254,13 @@ test('my reports enforce ownership, block report_type changes, avoid duplicate s
       occurredAt: '2026-11-18',
       storagePlace: '노량진역 유실물센터',
       description: '앞주머니에 열쇠고리가 있습니다.',
+      photos: [TINY_PNG_DATA_URL],
     },
   });
   assert.equal(created.status, 201);
   const reportId = created.json.data.report_id;
+  const photoUrl = created.json.data.photos[0].photo_url;
+  assert.equal((await fetch(f.base + photoUrl)).status, 200);
 
   // 타인은 본인 목록에서 볼 수 없고 단건 조회·수정·삭제 모두 403이어야 합니다.
   const otherMine = await f.apiRequest('/api/reports/mine', { cookie: other.cookie });
@@ -337,6 +340,7 @@ test('my reports enforce ownership, block report_type changes, avoid duplicate s
 
   const rawRow = f.db.prepare('SELECT deleted_at FROM reports WHERE report_id = ?').get(reportId);
   assert.ok(rawRow.deleted_at);
+  assert.equal((await fetch(f.base + photoUrl)).status, 404);
 
   assert.equal((await f.apiRequest(`/api/reports/${reportId}`, { cookie: owner.cookie })).status, 404);
   const mineAfterDelete = await f.apiRequest('/api/reports/mine', { cookie: owner.cookie });

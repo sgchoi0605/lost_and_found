@@ -402,6 +402,12 @@ export function completeHandoverRequest(db, adminUser, idParam, body = {}) {
       );
     }
 
+    // 실제 인계 완료 시각은 신청 시각부터 현재까지의 범위에 있어야 합니다.
+    const completedMs = Date.parse(completedAt);
+    if (completedMs < Date.parse(existing.created_at) || completedMs > Date.parse(now)) {
+      invalid('인계 완료 일시는 신청 일시보다 이르거나 현재보다 늦을 수 없습니다.');
+    }
+
     const lostReportId = resolveHandoverLostReportId(
       db, existing.found_report_id, existing.lost_report_id, existing.requester_id,
     );

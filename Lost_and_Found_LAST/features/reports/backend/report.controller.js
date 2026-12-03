@@ -54,7 +54,7 @@ export function removeAdmin(req, res) {
 
 // 업로드된 신고 사진을 이미지 응답으로 제공합니다.
 export function getPhoto(req, res) {
-  const { buffer, contentType } = readUploadedPhoto(req.params.fileName);
+  const { buffer, contentType } = readUploadedPhoto(req.db, req.params.fileName);
   res.set('Content-Type', contentType);
   res.set('X-Content-Type-Options', 'nosniff');
   res.send(buffer);
